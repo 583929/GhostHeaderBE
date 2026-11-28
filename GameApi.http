@@ -1,0 +1,66 @@
+@GameApi_HostAddress = http://localhost:5254
+# Đăng nhập xong, mở phần Response headers, lấy giá trị sau "gh_session=" (đến trước dấu ;) dán vào biến dưới đây.
+# (Swagger tự giữ cookie nên không cần bước này.)
+@session = DAN_MA_PHIEN_VAO_DAY
+
+### Đăng ký
+POST {{GameApi_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "sinhvien01",
+  "password": "matkhau123"
+}
+
+### Đăng nhập (mã phiên nằm trong header Set-Cookie: gh_session, không có trong body)
+POST {{GameApi_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "sinhvien01",
+  "password": "matkhau123"
+}
+
+### Tôi là ai? (200 { id, username } hoặc 401)
+GET {{GameApi_HostAddress}}/api/auth/me
+Cookie: gh_session={{session}}
+
+### Đăng xuất: 204, phiên bị xóa trong database nên mã cũ hết tác dụng
+POST {{GameApi_HostAddress}}/api/auth/logout
+Cookie: gh_session={{session}}
+
+### Xem nhân vật của tôi (Lab 5)
+GET {{GameApi_HostAddress}}/api/characters
+Cookie: gh_session={{session}}
+
+### Tạo nhân vật có chọn lớp: Warrior, Mage hoặc Archer
+POST {{GameApi_HostAddress}}/api/characters
+Cookie: gh_session={{session}}
+Content-Type: application/json
+
+{
+  "name": "Kiem Si Tran Hon",
+  "class": "Warrior"
+}
+
+### Sửa nhân vật (ASM 1)
+PUT {{GameApi_HostAddress}}/api/characters/1
+Cookie: gh_session={{session}}
+Content-Type: application/json
+
+{
+  "name": "Kiem Si Tran Hon",
+  "class": "Warrior",
+  "level": 5,
+  "hp": 250
+}
+
+### Xóa nhân vật (Lab 5) – thành công trả 204, gọi lại trả 404
+DELETE {{GameApi_HostAddress}}/api/characters/1
+Cookie: gh_session={{session}}
+
+### Kiểm tra CORS preflight – phải có Access-Control-Allow-Origin: http://localhost:3000
+OPTIONS {{GameApi_HostAddress}}/api/characters/1
+Origin: http://localhost:3000
+Access-Control-Request-Method: DELETE
+Access-Control-Request-Headers: content-type
